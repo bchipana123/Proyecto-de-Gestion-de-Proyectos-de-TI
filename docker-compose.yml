@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  inventario_db:
+    image: postgres:15
+    container_name: inventario_db
+    environment:
+      POSTGRES_DB: inventario
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - inventario-network
+
+  inventario_backend:
+    build: .
+    container_name: inventario_backend
+    ports:
+      - "8082:8082"
+    depends_on:
+      - inventario_db
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    networks:
+      - inventario-network
+
+networks:
+  inventario-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
